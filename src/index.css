@@ -1,0 +1,221 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    @apply bg-cream text-charcoal font-sans antialiased overflow-x-hidden;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Cormorant Garamond', serif;
+  }
+}
+
+@layer components {
+  /* Bouton principal */
+  .btn-primary {
+    @apply bg-rose-deep text-white px-6 py-3 rounded-xl font-sans font-semibold text-sm
+           hover:bg-rose-hover transition-all duration-300 shadow-btn
+           active:scale-95 select-none;
+  }
+
+  /* Bouton secondaire / outline */
+  .btn-outline {
+    @apply border-2 border-rose-deep text-rose-deep px-6 py-3 rounded-xl font-sans font-semibold text-sm
+           hover:bg-rose-deep hover:text-white transition-all duration-300
+           active:scale-95 select-none;
+  }
+
+  /* Carte produit */
+  .product-card {
+    @apply bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-soft
+           transition-all duration-300 hover:-translate-y-1;
+  }
+
+  /* Badge catégorie */
+  .category-badge {
+    @apply text-xs font-sans font-medium px-3 py-1 rounded-full cursor-pointer
+           transition-all duration-200 select-none;
+  }
+
+  /* Input formulaire (16px sur mobile pour éviter le zoom automatique iOS) */
+  .form-input {
+    @apply w-full border border-rose-pastel rounded-xl px-4 py-3 text-base sm:text-sm font-sans
+           focus:outline-none focus:ring-2 focus:ring-rose-deep focus:border-transparent
+           bg-white placeholder-gray-400 text-charcoal transition-all duration-200;
+  }
+
+  /* Label formulaire */
+  .form-label {
+    @apply block text-sm font-sans font-medium text-charcoal mb-1.5;
+  }
+}
+
+/* Scrollbar personnalisée */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF6F5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #EBD5DA;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #B55D73;
+}
+
+/* Animation drawer */
+.drawer-enter {
+  transform: translateX(100%);
+}
+.drawer-enter-active {
+  transform: translateX(0);
+  transition: transform 0.3s ease-out;
+}
+.drawer-exit {
+  transform: translateX(0);
+}
+.drawer-exit-active {
+  transform: translateX(100%);
+  transition: transform 0.3s ease-in;
+}
+
+/* Animation overlay */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-fadeIn {
+  animation: fadeIn 0.25s ease-out;
+}
+
+/* ============================================================
+   Lookbook Infinite Parallax Slider — Style Argent Loop
+   ============================================================ */
+.parallax-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #FAF6F5;
+  touch-action: none;
+}
+
+.project-list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  will-change: transform;
+}
+
+/* Carte blanche flottante centrée */
+.minimap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  z-index: 25;
+  width: calc(100% - 2rem);
+  max-width: 760px;
+}
+
+.minimap-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 165px 1fr;
+  align-items: center;
+  gap: 1.5rem;
+  background: #FFFFFF;
+  border: 1px solid #EBD5DA;
+  border-radius: 1.25rem;
+  padding: 1.25rem 1.75rem;
+  box-shadow: 0 20px 50px rgba(45, 36, 39, 0.14);
+}
+
+.minimap-img-preview {
+  width: 165px;
+  height: 220px;
+  border-radius: 0.85rem;
+  overflow: hidden;
+  background: #FAF6F5;
+  flex-shrink: 0;
+}
+
+.minimap-img-slide {
+  width: 165px;
+  height: 220px;
+}
+
+.minimap-info-list {
+  height: 110px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.minimap-info-slide {
+  height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Adaptation mobile fluide */
+@media (max-width: 639px) {
+  .minimap {
+    width: calc(100% - 1.5rem);
+    max-width: 340px;
+  }
+
+  .minimap-wrapper {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .minimap-img-preview {
+    order: -1;
+    width: 132px;
+    height: 170px;
+    margin: 0 auto;
+  }
+
+  .minimap-img-slide {
+    width: 132px;
+    height: 170px;
+  }
+
+  .minimap-info-list {
+    height: 76px;
+  }
+
+  .minimap-info-slide {
+    height: 76px;
+    align-items: center;
+    text-align: center;
+  }
+}
