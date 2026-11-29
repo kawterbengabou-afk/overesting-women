@@ -5,13 +5,17 @@
 // ============================================================
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { ArrowDown } from 'lucide-react';
-import { SLIDER_PRODUCTS } from '../data/products';
 import { formatPrice } from '../data/wilayas';
 
 const lerp = (start, end, factor) => start + (end - start) * factor;
 const mod  = (n, m) => ((n % m) + m) % m;
 
-export default function LookbookSlider({ featuredProducts = SLIDER_PRODUCTS, onSelectCategory }) {
+export default function LookbookSlider({
+  featuredProducts = [],
+  loading = false,
+  error = null,
+  onSelectCategory,
+}) {
   // Règle d'or : 1 seul visuel principal (1 seule slide) par modèle vedette — jamais de doublons de variantes
   const slides = useMemo(() => {
     const seenIds = new Set();
@@ -203,7 +207,42 @@ export default function LookbookSlider({ featuredProducts = SLIDER_PRODUCTS, onS
     document.getElementById('boutique')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  if (total === 0) return null;
+  if (loading) {
+    return (
+      <section id="accueil" aria-label="Lookbook OVERESTING WOMEN" className="relative w-full">
+        <div className="parallax-container flex flex-col items-center justify-center px-6 text-center bg-cream">
+          <div className="w-10 h-10 border-2 border-rose-pastel border-t-rose-deep rounded-full animate-spin mb-4" />
+          <p className="font-serif text-2xl text-charcoal">Chargement de la collection...</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (error || total === 0) {
+    return (
+      <section id="accueil" aria-label="Lookbook OVERESTING WOMEN" className="relative w-full">
+        <div className="parallax-container flex flex-col items-center justify-center px-6 text-center bg-cream">
+          <div className="max-w-md bg-white border border-rose-pastel rounded-2xl p-6 shadow-card">
+            <p className="font-serif text-2xl font-semibold text-charcoal mb-2">
+              {error ? 'Erreur de chargement Supabase' : 'Aucun produit disponible'}
+            </p>
+            <p className="font-sans text-sm text-charcoal/70 break-words mb-5">
+              {error || 'La table "products" sur Supabase a renvoyé 0 produit.'}
+            </p>
+            <button
+              type="button"
+              onClick={scrollToCatalogue}
+              className="inline-flex items-center gap-2 bg-rose-deep hover:bg-rose-hover text-white
+                         px-5 py-2.5 rounded-full text-xs sm:text-sm font-sans font-medium transition-all"
+            >
+              Voir le catalogue
+              <ArrowDown size={14} />
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

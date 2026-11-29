@@ -3,16 +3,22 @@
 //  Grille produits 100% Vêtements Féminins avec filtres
 // ============================================================
 import { useMemo } from 'react';
-import { PRODUCTS, CATEGORIES, NEW_PRODUCTS } from '../data/products';
+import { CATEGORIES } from '../data/products';
 import ProductCard from './ProductCard';
 
-export default function Catalogue({ activeCategory, setActiveCategory }) {
-  // Filtrage des produits selon la catégorie sélectionnée
+export default function Catalogue({
+  products = [],
+  loading = false,
+  error = null,
+  activeCategory,
+  setActiveCategory,
+}) {
+  // Filtrage des produits chargés depuis Supabase selon la catégorie sélectionnée
   const filteredProducts = useMemo(() => {
-    if (activeCategory === 'all') return PRODUCTS;
-    if (activeCategory === 'nouveautes') return NEW_PRODUCTS;
-    return PRODUCTS.filter(p => p.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === 'all') return products;
+    if (activeCategory === 'nouveautes') return products.filter(p => p.isNew);
+    return products.filter(p => p.category === activeCategory);
+  }, [products, activeCategory]);
 
   return (
     <section id="boutique" className="py-16 md:py-24 bg-cream scroll-mt-16 md:scroll-mt-20">
@@ -48,8 +54,33 @@ export default function Catalogue({ activeCategory, setActiveCategory }) {
           ))}
         </div>
 
-        {/* ── Grille produits (bien espacée sur mobile) ── */}
-        {filteredProducts.length === 0 ? (
+        {/* ── État de chargement / Erreur / Zéro produit / Grille ── */}
+        {loading ? (
+          <div className="text-center py-20">
+            <div className="inline-block w-8 h-8 border-2 border-rose-pastel border-t-rose-deep rounded-full animate-spin mb-4" />
+            <p className="font-sans text-sm text-charcoal/70">
+              Chargement des produits depuis Supabase...
+            </p>
+          </div>
+        ) : error ? (
+          <div className="max-w-xl mx-auto bg-white border border-red-200 rounded-2xl p-6 text-center shadow-card">
+            <p className="font-serif text-xl font-semibold text-red-600 mb-2">
+              Erreur de chargement Supabase
+            </p>
+            <p className="font-sans text-sm text-charcoal/80 break-words">
+              {error}
+            </p>
+          </div>
+        ) : products.length === 0 ? (
+          <div className="max-w-xl mx-auto bg-white border border-rose-pastel rounded-2xl p-6 text-center shadow-card">
+            <p className="font-serif text-2xl text-charcoal mb-2">
+              Aucun produit trouvé
+            </p>
+            <p className="font-sans text-sm text-charcoal/60">
+              La table <code className="text-rose-deep font-semibold">products</code> sur Supabase a renvoyé 0 produit.
+            </p>
+          </div>
+        ) : filteredProducts.length === 0 ? (
           <div className="text-center py-20">
             <p className="font-serif text-2xl text-charcoal/40">Aucun vêtement dans cette catégorie</p>
           </div>
