@@ -12,21 +12,27 @@ const lerp = (start, end, factor) => start + (end - start) * factor;
 const mod  = (n, m) => ((n % m) + m) % m;
 
 export default function LookbookSlider({ featuredProducts = SLIDER_PRODUCTS, onSelectCategory }) {
-  // 1 seul visuel principal par modèle vedette (dynamique pour /admin)
-  const slides = useMemo(
-    () =>
-      featuredProducts.map((product, index) => ({
-        id: product.id,
-        num: String(index + 1).padStart(2, '0'),
-        name: product.name.toUpperCase(),
-        category: product.categoryLabel || product.category.toUpperCase(),
-        categoryId: product.category,
-        price: formatPrice(product.price),
-        description: product.description,
-        image: product.image,
-      })),
-    [featuredProducts]
-  );
+  // Règle d'or : 1 seul visuel principal (1 seule slide) par modèle vedette — jamais de doublons de variantes
+  const slides = useMemo(() => {
+    const seenIds = new Set();
+    const uniqueFeatured = [];
+    for (const p of featuredProducts) {
+      if (!seenIds.has(p.id)) {
+        seenIds.add(p.id);
+        uniqueFeatured.push(p);
+      }
+    }
+    return uniqueFeatured.map((product, index) => ({
+      id: product.id,
+      num: String(index + 1).padStart(2, '0'),
+      name: product.name.toUpperCase(),
+      category: product.categoryLabel || product.category.toUpperCase(),
+      categoryId: product.category,
+      price: formatPrice(product.price),
+      description: product.description,
+      image: product.image,
+    }));
+  }, [featuredProducts]);
 
   const containerRef         = useRef(null);
   const projectRefs          = useRef([]);

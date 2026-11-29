@@ -17,10 +17,15 @@ export default function ProductCard({ product }) {
         image: product.image,
       }));
 
+  const defaultVariantIdx = Math.max(
+    0,
+    variants.findIndex(v => v.image === product.image)
+  );
+
   const [selectedSize, setSelectedSize] = useState(
     product.sizes?.[1] ?? product.sizes?.[0] ?? null
   );
-  const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+  const [selectedVariantIdx, setSelectedVariantIdx] = useState(defaultVariantIdx);
   const [added, setAdded] = useState(false);
 
   const { addItem, openCheckout } = useCartStore();

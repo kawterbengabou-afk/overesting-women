@@ -27,10 +27,10 @@ export const PRODUCTS = [
     // Photo principale unique pour le slider
     image: "/images/robe1-rouge.jpg",
     sizes: ["S", "M", "L", "XL"],
-    // Variantes de couleurs regroupées sous ce modèle
+    // Variantes de couleurs regroupées sous ce modèle : Bleu, Rouge, Vert
     variants: [
-      { color: "#B91C1C", colorName: "Rouge", image: "/images/robe1-rouge.jpg" },
       { color: "#2563EB", colorName: "Bleu",  image: "/images/robe1-bleu.jpg" },
+      { color: "#B91C1C", colorName: "Rouge", image: "/images/robe1-rouge.jpg" },
       { color: "#15803D", colorName: "Vert",  image: "/images/robe1-vert.jpg" },
     ],
     description: "Coupe fluide et finitions brodées raffinées pour une allure féminine.",
@@ -48,9 +48,10 @@ export const PRODUCTS = [
     // Photo principale unique pour le slider
     image: "/images/robe2-grona.jpg",
     sizes: ["S", "M", "L", "XL"],
+    // Variantes de couleurs regroupées sous ce modèle : Bleu, Grenat, Noir
     variants: [
-      { color: "#6B1D2F", colorName: "Grenat", image: "/images/robe2-grona.jpg" },
       { color: "#1E40AF", colorName: "Bleu",   image: "/images/robe2-bleu.jpg" },
+      { color: "#6B1D2F", colorName: "Grenat", image: "/images/robe2-grona.jpg" },
       { color: "#1C1917", colorName: "Noir",   image: "/images/robe2-noir.jpg" },
     ],
     description: "Matière velours luxueuse et tombé élégant pour vos soirées et occasions.",
