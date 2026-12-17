@@ -3,8 +3,9 @@
 //  Tiroir latéral panier + formulaire de commande (checkout)
 // ============================================================
 import { useState, useEffect } from 'react';
-import { X, Trash2, Plus, Minus, ChevronRight, ChevronLeft, Package, Truck } from 'lucide-react';
+import { X, Trash2, Plus, Minus, ChevronRight, ChevronLeft, Package, Truck, AlertCircle } from 'lucide-react';
 import useCartStore from '../store/cartStore';
+import { supabase } from '../lib/supabase';
 import { WILAYAS, getShippingCost, formatPrice } from '../data/wilayas';
 
 // ── Étapes du checkout ──────────────────────────────────────
@@ -22,15 +23,18 @@ const EMPTY_FORM = {
 
 export default function CartDrawer() {
   const { isOpen, initialStep, closeCart, items, updateQuantity, removeItem, clearCart, getSubtotal } = useCartStore();
-  const [step,        setStep]        = useState(STEPS.CART);
-  const [form,        setForm]        = useState(EMPTY_FORM);
-  const [errors,      setErrors]      = useState({});
-  const [submitting,  setSubmitting]  = useState(false);
+  const [step,           setStep]           = useState(STEPS.CART);
+  const [form,           setForm]           = useState(EMPTY_FORM);
+  const [errors,         setErrors]         = useState({});
+  const [submitting,     setSubmitting]     = useState(false);
+  const [submitError,    setSubmitError]    = useState('');
+  const [confirmedOrder, setConfirmedOrder] = useState(null);
 
   // Synchroniser l'étape à l'ouverture du drawer
   useEffect(() => {
     if (isOpen) {
       setStep(initialStep === STEPS.CHECKOUT && items.length > 0 ? STEPS.CHECKOUT : STEPS.CART);
+      setSubmitError('');
     }
   }, [isOpen, initialStep, items.length]);
 
@@ -67,18 +71,79 @@ export default function CartDrawer() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Soumission
+  // Soumission de la commande vers Supabase (tables "orders" et "order_items")
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
+
+    if (!supabase) {
+      setSubmitError('Service de commande indisponible : configuration Supabase manquante.');
+      return;
+    }
+
     setSubmitting(true);
+    setSubmitError('');
 
-    // ── Simulation envoi commande (remplacer par appel API / Supabase) ──
-    await new Promise(r => setTimeout(r, 1200));
+    try {
+      const selectedWilaya = WILAYAS.find(w => w.code === form.wilayaCode);
+      const wilayaLabel = selectedWilaya
+        ? `${selectedWilaya.code} - ${selectedWilaya.name}`
+        : form.wilayaCode;
 
-    setSubmitting(false);
-    setStep(STEPS.CONFIRMATION);
-    clearCart();
+      const orderPayload = {
+        customer_name:  form.fullName.trim(),
+        customer_phone: form.phone.replace(/\s+/g, ''),
+        wilaya:         wilayaLabel,
+        commune:        form.commune.trim(),
+        address:        form.notes.trim() || null,
+        delivery_type:  form.deliveryMode,
+        delivery_price: finalShipping,
+        total_amount:   finalTotal,
+        status:         'nouvelle',
+      };
+
+      const { data: orderData, error: orderError } = await supabase
+        .from('orders')
+        .insert([orderPayload])
+        .select('id')
+        .single();
+
+      if (orderError) throw orderError;
+
+      const orderItemsPayload = items.map(item => ({
+        order_id:     orderData.id,
+        product_id:   item.id ?? null,
+        product_name: item.name,
+        quantity:     item.quantity,
+        price:        item.price,
+        size:         item.selectedSize || null,
+        color:        item.selectedColorName || item.selectedColor || null,
+      }));
+
+      const { error: itemsError } = await supabase
+        .from('order_items')
+        .insert(orderItemsPayload);
+
+      if (itemsError) throw itemsError;
+
+      setConfirmedOrder({
+        id:           orderData.id,
+        total:        finalTotal,
+        deliveryMode: form.deliveryMode,
+        fullName:     form.fullName.trim(),
+        phone:        form.phone.trim(),
+        commune:      form.commune.trim(),
+      });
+      setStep(STEPS.CONFIRMATION);
+      clearCart();
+    } catch (err) {
+      console.error('[Checkout] Erreur enregistrement commande Supabase :', err);
+      setSubmitError(
+        err?.message || "Impossible d'enregistrer votre commande. Veuillez réessayer."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -410,6 +475,13 @@ export default function CartDrawer() {
                 💳 Paiement à la livraison (Cash on Delivery)
               </div>
 
+              {submitError && (
+                <div className="flex items-start gap-2 bg-red-50 border border-red-200 text-red-700 rounded-xl px-3 py-2.5 text-xs font-sans">
+                  <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
+                  <span>{submitError}</span>
+                </div>
+              )}
+
               <button
                 type="submit"
                 disabled={submitting}
@@ -440,21 +512,23 @@ export default function CartDrawer() {
                 Commande confirmée !
               </h3>
               <p className="font-sans text-sm text-charcoal/60 leading-relaxed">
-                Merci <strong className="text-charcoal">{form.fullName}</strong> ! Votre commande
+                Merci <strong className="text-charcoal">{confirmedOrder?.fullName || form.fullName}</strong> ! Votre commande
                 a bien été enregistrée. Notre équipe vous contactera au{' '}
-                <strong className="text-rose-deep">{form.phone}</strong> pour confirmer
-                la livraison à <strong className="text-charcoal">{form.commune}</strong>.
+                <strong className="text-rose-deep">{confirmedOrder?.phone || form.phone}</strong> pour confirmer
+                la livraison à <strong className="text-charcoal">{confirmedOrder?.commune || form.commune}</strong>.
               </p>
             </div>
             <div className="bg-rose-light/60 rounded-2xl px-6 py-4 w-full text-left space-y-1">
-              <p className="font-sans text-xs text-charcoal/60">Récapitulatif</p>
+              <p className="font-sans text-xs text-charcoal/60">
+                Récapitulatif{confirmedOrder?.id ? ` • #${String(confirmedOrder.id).slice(0, 8)}` : ''}
+              </p>
               <div className="flex justify-between font-sans text-sm font-semibold text-charcoal">
                 <span>Total payé à la livraison</span>
-                <span className="text-rose-deep">{formatPrice(finalTotal)}</span>
+                <span className="text-rose-deep">{formatPrice(confirmedOrder?.total ?? finalTotal)}</span>
               </div>
               <div className="flex justify-between font-sans text-xs text-charcoal/60">
                 <span>Mode de livraison</span>
-                <span>{form.deliveryMode === 'home' ? 'À domicile' : 'Stop Desk'}</span>
+                <span>{(confirmedOrder?.deliveryMode || form.deliveryMode) === 'home' ? 'À domicile' : 'Stop Desk'}</span>
               </div>
             </div>
             <button onClick={closeCart} className="btn-primary w-full py-3.5">

@@ -2,15 +2,22 @@
 //  App.jsx — Racine de l'application OVERESTING WOMEN
 // ============================================================
 import { useState, useEffect } from 'react';
-import { supabase }   from './lib/supabase';
-import Header         from './components/Header';
-import LookbookSlider from './components/LookbookSlider';
-import Avantages      from './components/Avantages';
-import Catalogue      from './components/Catalogue';
-import CartDrawer     from './components/CartDrawer';
-import Footer         from './components/Footer';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { supabase }      from './lib/supabase';
+import { AuthProvider }  from './context/AuthContext';
+import ProtectedRoute    from './components/admin/ProtectedRoute';
+import AdminLayout       from './components/admin/AdminLayout';
+import AdminLogin        from './pages/admin/AdminLogin';
+import AdminOrders       from './pages/admin/AdminOrders';
+import AdminProducts     from './pages/admin/AdminProducts';
+import Header            from './components/Header';
+import LookbookSlider    from './components/LookbookSlider';
+import Avantages         from './components/Avantages';
+import Catalogue         from './components/Catalogue';
+import CartDrawer        from './components/CartDrawer';
+import Footer            from './components/Footer';
 
-export default function App() {
+function Storefront() {
   const [activeCategory, setActiveCategory] = useState('all');
   const [products,       setProducts]       = useState([]);
   const [loading,        setLoading]        = useState(true);
@@ -127,5 +134,33 @@ export default function App() {
       {/* Panier & Tunnel de commande */}
       <CartDrawer />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          {/* Boutique publique */}
+          <Route path="/" element={<Storefront />} />
+
+          {/* Connexion Admin */}
+          <Route path="/admin/login" element={<AdminLogin />} />
+
+          {/* Back-office protégé */}
+          <Route path="/admin" element={<ProtectedRoute />}>
+            <Route element={<AdminLayout />}>
+              <Route index element={<Navigate to="/admin/commandes" replace />} />
+              <Route path="commandes" element={<AdminOrders />} />
+              <Route path="produits" element={<AdminProducts />} />
+            </Route>
+          </Route>
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
