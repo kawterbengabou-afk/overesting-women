@@ -92,7 +92,7 @@ export default function CartDrawer() {
 
       const orderPayload = {
         customer_name:  form.fullName.trim(),
-        customer_phone: form.phone.replace(/\s+/g, ''),
+        phone:          form.phone.replace(/\s+/g, ''),
         wilaya:         wilayaLabel,
         commune:        form.commune.trim(),
         address:        form.notes.trim() || null,

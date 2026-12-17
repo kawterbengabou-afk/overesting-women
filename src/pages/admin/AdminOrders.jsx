@@ -101,7 +101,7 @@ export default function AdminOrders() {
 
     try {
       const orderCols =
-        'id, customer_name, customer_phone, wilaya, commune, address, delivery_type, delivery_price, total_amount, status, created_at';
+        'id, customer_name, phone, wilaya, commune, address, delivery_type, delivery_price, total_amount, status, created_at';
 
       const { data, error: queryError } = await supabase
         .from('orders')
@@ -201,7 +201,7 @@ export default function AdminOrders() {
       return (
         String(order.id).toLowerCase().includes(q) ||
         String(order.customer_name || '').toLowerCase().includes(q) ||
-        String(order.customer_phone || '').toLowerCase().includes(q) ||
+        String(order.phone || '').toLowerCase().includes(q) ||
         String(order.wilaya || '').toLowerCase().includes(q) ||
         String(order.commune || '').toLowerCase().includes(q)
       );
@@ -348,11 +348,11 @@ export default function AdminOrders() {
                         {order.customer_name || 'Client sans nom'}
                       </h2>
                       <a
-                        href={`tel:${order.customer_phone}`}
+                        href={`tel:${order.phone}`}
                         className="inline-flex items-center gap-1.5 text-sm font-sans font-medium text-rose-deep hover:underline"
                       >
                         <Phone size={14} />
-                        {order.customer_phone || '—'}
+                        {order.phone || '—'}
                       </a>
                     </div>
 
